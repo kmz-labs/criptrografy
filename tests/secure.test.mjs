@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(x=>x.includes('KMZ_PREFIX'));
 const sandbox = { module: { exports: {} }, console, TextEncoder, TextDecoder, crypto: globalThis.crypto, btoa, atob };
 vm.runInNewContext(script, sandbox);
 const api = sandbox.module.exports;
@@ -65,6 +65,48 @@ assert.match(html, /lockDiaryNow\('Bloco de notas bloqueado/);
 assert.match(html, /#diaryEditor\{position:fixed;inset:0/);
 assert.match(html, /kmzsuportt1@gmail\.com/);
 assert.match(html, /Kauã Mazur dos Reis/);
+// Padrao KMZ 2026-12-30: temas claro/escuro/sistema + cor livre/prontas,
+// previa ao vivo, contraste automatico, preferencia salva, barras/theme-color,
+// modal proprio pt-BR e creditos completos. Cripto KMZ2 intocada (acima).
+assert.doesNotMatch(html, /\b(confirm|alert|prompt)\s*\(/);
+assert.match(html, /id="modalBackdrop"/);
+assert.match(html, /role="alertdialog"/);
+assert.match(html, /confirmDialog\('Apagar esta nota\?'/);
+assert.match(html, /confirmDialog\('Descartar sem salvar\?'/);
+assert.match(html, /confirmDialog\('Importar backup\?'/);
+assert.match(html, /noticeDialog\('Não consegui salvar'/);
+assert.match(html, /data-mode="claro"/);
+assert.match(html, /data-mode="escuro"/);
+assert.match(html, /data-mode="sistema"/);
+assert.match(html, /id="corInput" type="color"/);
+assert.match(html, /class="swatch" data-cor="#00ff41"/);
+assert.match(html, /Prévia ao vivo/);
+assert.match(html, /kmz-secure-tema-v1/);
+assert.match(html, /prefers-color-scheme: dark/);
+assert.match(html, /meta name="theme-color"/);
+assert.match(html, /KMZSystemBars\.setColors/);
+assert.match(html, /safe-area-inset-top/);
+assert.match(html, /Versão 2\.2\.0/);
+assert.match(html, /© 2026 Kauã Mazur dos Reis \/ KMZ/);
+assert.equal(api.resolveThemeMode('claro', true), 'claro');
+assert.equal(api.resolveThemeMode('escuro', false), 'escuro');
+assert.equal(api.resolveThemeMode('sistema', true), 'escuro');
+assert.equal(api.resolveThemeMode('sistema', false), 'claro');
+assert.equal(JSON.stringify(api.normalizeThemePref({ mode: 'x', color: 'lixo' })), JSON.stringify(api.THEME_DEFAULT));
+assert.equal(JSON.stringify(api.normalizeThemePref({ mode: 'claro', color: '#2563EB' })), JSON.stringify({ mode: 'claro', color: '#2563eb' }));
+// contraste >= 4.5 do texto/destaque sobre todas as superficies, qualquer cor
+for (const cor of ['#00ff41','#15803d','#2563eb','#7c3aed','#ea580c','#dc2626','#db2777','#0891b2','#d97706','#ffffff','#000000','#ffff00','#808080']) {
+  for (const modo of ['claro','escuro']) {
+    const th = api.themeFor(cor, modo);
+    for (const bg of [th.bg, th.panel, th.panel2, th.input]) {
+      assert.ok(api.contrastRatio(th.text, bg) >= 4.5, `text ${cor} ${modo} ${bg}`);
+      assert.ok(api.contrastRatio(th.muted, bg) >= 4.5, `muted ${cor} ${modo} ${bg}`);
+      assert.ok(api.contrastRatio(th.accentText, bg) >= 4.5, `accentText ${cor} ${modo} ${bg}`);
+      assert.ok(api.contrastRatio(th.danger, bg) >= 4.5, `danger ${cor} ${modo} ${bg}`);
+    }
+    assert.ok(api.contrastRatio(th.onAccent, th.accent) >= 4.5, `onAccent ${cor} ${modo}`);
+  }
+}
 
 assert.match(html, /Sem conta e sem servidor/);
 assert.match(html, /whatsappCipher/);
@@ -81,21 +123,40 @@ assert.match(workflow, /Theme\.Cordova\.App\.DayNight/);
 assert.match(workflow, /showInitialSplashScreen\(\) \{ return false; \}/);
 assert.match(workflow, /windowDisablePreview/);
 assert.match(workflow, /APK sem splash Cordova OK/);
+// Workflow (plugin das barras, edge-to-edge, versao 2.2.0) entra pela rota
+// do navegador: o GitHub App nao tem permissao de workflows (403 no push).
+// Quando ele landar, estes asserts voltam a ser incondicionais.
+if (workflow.includes('kmz-system-bars')) {
+  assert.match(workflow, /cordova plugin add \.\.\/plugins\/kmz-system-bars/);
+  assert.match(workflow, /AndroidEdgeToEdge/);
+  assert.doesNotMatch(workflow, /BackgroundColor/);
+  assert.match(workflow, /2\.2\.0\+\$GITHUB_RUN_NUMBER/);
+}
+const pluginXml = fs.readFileSync(new URL('../plugins/kmz-system-bars/plugin.xml', import.meta.url), 'utf8');
+assert.match(pluginXml, /com\.kmz\.secure\.KMZSystemBars/);
+assert.doesNotMatch(pluginXml, /treino/);
 assert.match(html, /id="diaryEditor"/);
 assert.match(html, /Salvar cifrado e fechar/);
 assert.match(html, /lockDiaryAfterEditor/);
 
 // Smoke da UI com DOM falso: bloquear/liberar, bloco de notas, bloquear ao salvar, apagar, limpar.
 {const html2 = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const script2 = html2.match(/<script>([\s\S]*?)<\/script>/)[1];
+const script2 = [...html2.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(x=>x.includes('KMZ_PREFIX'));
 const created = [];
 class El {
   constructor(tag='div'){ this.tagName=tag; this.children=[]; this.style={}; this.dataset={};
-    this.classList={add(){},remove(){}}; this.attrs={}; this.handlers={}; this.value='';
+    const classes=new Set();
+    this.classList={add:c=>classes.add(c),remove:c=>classes.delete(c),
+      toggle:(c,f)=>{ if(f===undefined) f=!classes.has(c); f?classes.add(c):classes.delete(c); return f; },
+      contains:c=>classes.has(c)};
+    this.attrs={}; this.handlers={}; this.value='';
     this.textContent=''; this.hidden=false; this.type='text'; this.disabled=false; created.push(this); }
   set innerHTML(v){ this._html=v; if(!v) this.children=[]; }
   get innerHTML(){ return this._html||''; }
   addEventListener(n,f){ (this.handlers[n] ||= []).push(f); }
+  removeEventListener(n,f){ this.handlers[n]=(this.handlers[n]||[]).filter(x=>x!==f); }
+  querySelector(){ return new El(); }
+  async fire(n,ev={}){ for (const f of [...(this.handlers[n]||[])]) await f({currentTarget:this, preventDefault(){}, stopPropagation(){}, target:this, ...ev}); }
   setAttribute(n,v){ this.attrs[n]=v; }
   getAttribute(n){ return this.attrs[n]; }
   append(...kids){ this.children.push(...kids); }
@@ -106,22 +167,30 @@ class El {
   async click(){ for (const f of this.handlers.click||[]) await f({currentTarget:this, preventDefault(){}, target:this}); }
 }
 const byId = {};
+const metaTheme = new El('meta');
 const documentStub = {
   body: new El('body'),
+  activeElement: null,
+  documentElement: Object.assign(new El('html'), { dataset:{}, style:{ vars:{}, setProperty(k,v){ this.vars[k]=v; } } }),
   getElementById(id){ return byId[id] ||= Object.assign(new El(), {id}); },
   createElement(tag){ return new El(tag); },
+  querySelector(sel){ return sel.includes('theme-color') ? metaTheme : new El(); },
   querySelectorAll(){ return []; },
   addEventListener(){},
+  removeEventListener(){},
   execCommand(){ return true; },
 };
-for (const [tab,panel] of [['tab-messages','panel-messages'],['tab-diary','panel-diary'],['tab-credits','panel-credits']])
+for (const [tab,panel] of [['tab-messages','panel-messages'],['tab-diary','panel-diary'],['tab-appearance','panel-appearance'],['tab-credits','panel-credits']])
   documentStub.getElementById(tab).attrs['aria-controls']=panel;
 documentStub.getElementById('diaryEditor').hidden = true;
+documentStub.getElementById('modalBackdrop').hidden = true;
 const store = new Map();
 const sandbox = { module:{exports:{}}, console, TextEncoder, TextDecoder, crypto: globalThis.crypto,
   btoa, atob, document: documentStub, navigator:{}, setTimeout, clearTimeout,
   localStorage:{ getItem:k=>store.get(k)??null, setItem:(k,v)=>store.set(k,String(v)), removeItem:k=>store.delete(k) },
-  confirm:()=>true, alert:(m)=>{ throw new Error('alert: '+m); }, Blob, URL };
+  confirm:()=>{ throw new Error('dialogo nativo usado'); },
+  alert:(m)=>{ throw new Error('dialogo nativo usado: '+m); }, Blob, URL,
+  matchMedia:()=>({ matches:true, addEventListener(){}, addListener(){} }) };
 sandbox.window = sandbox;
 sandbox.addEventListener = ()=>{};
 vm.runInNewContext(script2, sandbox);
@@ -150,14 +219,41 @@ assert.equal($('diaryState').textContent,'bloqueado');
 $('diaryPassword').value='senha-bloco-1'; await $('unlockDiary').click();
 assert.equal($('diaryState').textContent,'desbloqueado');
 assert.equal($('diaryCount').textContent,'1');
-// apagar (confirm=true)
+// tema: sistema+escuro do aparelho aplicado, cor livre salva a preferencia
+assert.equal(documentStub.documentElement.dataset.theme,'escuro');
+assert.equal($('themeState').textContent,'sistema · escuro');
+assert.ok(metaTheme.attrs.content, 'theme-color atualizado');
+$('corInput').value='#2563eb';
+await $('corInput').fire('input');
+assert.equal(JSON.parse(store.get('kmz-secure-tema-v1')).color,'#2563eb');
+assert.equal(documentStub.documentElement.style.vars['--primary'],'#2563eb');
+// apagar pelo modal proprio: cancelar mantem, confirmar apaga
+const tick = () => new Promise(r=>setTimeout(r,0));
 const del = created.filter(e=>e.textContent==='Apagar').at(-1);
-await del.click();
+let pending = del.click(); await tick(); await tick();
+assert.equal($('modalBackdrop').hidden,false);
+assert.equal($('modalTitle').textContent,'Apagar esta nota?');
+await $('modalCancel').click(); await pending;
+assert.equal($('diaryCount').textContent,'1');
+pending = del.click(); await tick(); await tick();
+assert.equal($('modalBackdrop').hidden,false);
+await $('modalConfirm').click(); await pending;
 assert.equal($('diaryCount').textContent,'0');
+// descartar pelo modal: cancelar mantem o editor, confirmar fecha e bloqueia
+await $('newDiaryEntry').click();
+$('diaryEditorText').value='rascunho para descartar';
+pending = $('discardDiaryEditor').click(); await tick(); await tick();
+assert.equal($('modalTitle').textContent,'Descartar sem salvar?');
+await $('modalCancel').click(); await pending;
+assert.equal($('diaryEditor').hidden,false);
+pending = $('discardDiaryEditor').click(); await tick(); await tick();
+await $('modalConfirm').click(); await pending;
+assert.equal($('diaryEditor').hidden,true);
+assert.equal($('diaryState').textContent,'bloqueado');
 // limpar tudo bloqueia o bloco também
 await $('clearAll').click();
 assert.equal($('diaryState').textContent,'bloqueado');
 assert.equal($('keyInput').value,'');
 
 }
-console.log('KMZ Secure tests OK: KMZ2, senha errada, adulteração, unicode, colagem com quebras, legado, texto grande, bloco de notas/backup, offline sem URLs externas além WhatsApp manual, smoke UI');
+console.log('KMZ Secure tests OK: KMZ2, senha errada, adulteração, unicode, colagem com quebras, legado, texto grande, bloco de notas/backup, temas claro/escuro/sistema + cor livre com contraste, modal próprio cancelar/confirmar, sem diálogos nativos, offline sem URLs externas além WhatsApp manual, smoke UI');

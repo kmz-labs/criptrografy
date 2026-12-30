@@ -4,13 +4,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#030303">
+  <meta name="color-scheme" content="dark light">
   <title>KMZ Secure</title>
+  <script data-tema>
+    // Aplica o modo salvo antes da primeira pintura (sem piscar o tema errado).
+    try {
+      var prefTema = JSON.parse(localStorage.getItem('kmz-secure-tema-v1') || '{}');
+      var modoTema = prefTema.mode === 'claro' || prefTema.mode === 'escuro' ? prefTema.mode
+        : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+      document.documentElement.dataset.theme = modoTema;
+      document.documentElement.style.colorScheme = modoTema === 'escuro' ? 'dark' : 'light';
+      document.documentElement.style.background = modoTema === 'escuro' ? '#030303' : '#f2f4f7';
+    } catch (e) { /* sem storage: o script principal aplica o padrao */ }
+  </script>
   <style>
     :root{
-      --bg:#030303; --panel:rgba(18,18,18,.92); --panel2:#101010;
-      --primary:#00ff41; --primary-dim:rgba(0,255,65,.16);
-      --text:#f2f2f2; --muted:#9a9a9a; --border:#2a2a2a; --danger:#ff5c5c;
-      --radius:16px;
+      --bg:#030303; --panel:#121212; --panel2:#101010; --input:#0a0a0a;
+      --primary:#00ff41; --primary-text:#00ff41; --on-primary:#000000;
+      --primary-dim:rgba(0,255,65,.16); --primary-soft:rgba(0,255,65,.07);
+      --primary-border:rgba(0,255,65,.5); --primary-glow:rgba(0,255,65,.13);
+      --primary-grid:rgba(0,255,65,.025);
+      --text:#f2f2f2; --muted:#a8a8a8; --border:#2a2a2a; --danger:#ff7b7b;
+      --warn:#ffc107; --shadow:rgba(0,0,0,.35); --radius:16px;
+      color-scheme:dark;
+    }
+    :root[data-theme="claro"]{
+      --bg:#f2f4f7; --panel:#ffffff; --panel2:#f6f7f9; --input:#ffffff;
+      --primary-text:#00701c; --text:#161a20; --muted:#4c5764; --border:#d2d9e1;
+      --danger:#b91c1c; --warn:#92400e; --shadow:rgba(20,30,45,.14);
+      color-scheme:light;
     }
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     html{min-height:100%;background:var(--bg)}
@@ -18,12 +41,12 @@
       min-height:100dvh;color:var(--text);
       font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
       background:
-        radial-gradient(circle at 50% -10%,rgba(0,255,65,.13),transparent 42%),
-        linear-gradient(rgba(0,255,65,.025) 1px,transparent 1px),
-        linear-gradient(90deg,rgba(0,255,65,.025) 1px,transparent 1px),
+        radial-gradient(circle at 50% -10%,var(--primary-glow),transparent 42%),
+        linear-gradient(var(--primary-grid) 1px,transparent 1px),
+        linear-gradient(90deg,var(--primary-grid) 1px,transparent 1px),
         var(--bg);
       background-size:auto,34px 34px,34px 34px,auto;
-      padding:18px 14px 28px;
+      padding:calc(18px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
     }
     button,input,textarea{font:inherit}
     button{cursor:pointer}
@@ -31,53 +54,53 @@
     .app{width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px}
     .header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--border)}
     .brand{display:flex;align-items:center;gap:11px;min-width:0}
-    .mark{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;border:1px solid rgba(0,255,65,.55);border-radius:12px;color:var(--primary);background:rgba(0,255,65,.07);box-shadow:0 0 24px var(--primary-dim);font-weight:900}
+    .mark{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--primary-border);border-radius:12px;color:var(--primary-text);background:var(--primary-soft);box-shadow:0 0 24px var(--primary-dim);font-weight:900}
     .brand h1{font-size:1.28rem;letter-spacing:.08em;white-space:nowrap}
-    .brand h1 span{color:var(--primary)}
+    .brand h1 span{color:var(--primary-text)}
     .brand p{color:var(--muted);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
-    .badge{flex:0 0 auto;border:1px solid rgba(0,255,65,.45);color:var(--primary);background:rgba(0,255,65,.07);border-radius:999px;padding:7px 10px;font-size:.72rem;font-weight:800;letter-spacing:.06em}
-    .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:0 18px 45px rgba(0,0,0,.35)}
+    .badge{flex:0 0 auto;border:1px solid var(--primary-border);color:var(--primary-text);background:var(--primary-soft);border-radius:999px;padding:7px 10px;font-size:.72rem;font-weight:800;letter-spacing:.06em}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:0 18px 45px var(--shadow)}
     .label{display:flex;justify-content:space-between;gap:10px;align-items:baseline;color:var(--muted);font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px}
     .label output{letter-spacing:0;text-transform:none;font-weight:600}
     .key-row{display:grid;grid-template-columns:1fr auto auto;gap:9px}
     input,textarea{
-      width:100%;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.55);
+      width:100%;border:1px solid var(--border);border-radius:12px;background:var(--input);
       color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;
     }
     input{padding:14px;font-size:16px}
     textarea{min-height:132px;resize:vertical;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.5}
-    #cipherText{color:var(--primary);font-weight:700;word-break:break-all}
-    input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-dim)}
+    #cipherText{color:var(--primary-text);font-weight:700;word-break:break-all}
+    input:focus,textarea:focus{border-color:var(--primary-text);box-shadow:0 0 0 3px var(--primary-dim)}
     .hint{color:var(--muted);font-size:.86rem;line-height:1.45;margin-top:10px}
     .hint strong{color:var(--text)}
     .controls{display:grid;grid-template-columns:1fr auto auto auto;gap:9px;margin-top:10px}
     .btn{min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:12px 14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}
     .btn:active{transform:scale(.98)}
-    .btn-primary{background:var(--primary);border-color:var(--primary);color:#001b07}
-    .btn-outline{background:transparent;border-color:var(--primary);color:var(--primary)}
+    .btn-primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+    .btn-outline{background:transparent;border-color:var(--primary-text);color:var(--primary-text)}
     .btn-icon{width:52px;padding-inline:0;font-size:1.05rem}
     .btn-small{min-height:48px;padding-inline:12px}
-    .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:6px;background:rgba(18,18,18,.92);border:1px solid var(--border);border-radius:14px}
-    .tab{min-height:46px;padding-inline:4px;font-size:.92rem;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font-weight:850}
-    .tab[aria-selected="true"]{background:var(--primary);color:#001b07}
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+    .tab{min-height:46px;padding-inline:2px;font-size:.86rem;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font-weight:850}
+    .tab[aria-selected="true"]{background:var(--primary);color:var(--on-primary)}
     .tab-panel{display:flex;flex-direction:column;gap:14px}
     .tab-panel[hidden]{display:none}
     .credits h2{font-size:1.35rem;margin-bottom:6px}
-    .credits h3{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:var(--primary);margin:20px 0 7px}
-    .credits p,.credits li{color:#d8d8d8;line-height:1.55}
+    .credits h3{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:var(--primary-text);margin:20px 0 7px}
+    .credits p,.credits li{color:var(--text);line-height:1.55}
     .credits ul{padding-left:20px;display:grid;gap:6px}
-    .credits a{color:var(--primary);overflow-wrap:anywhere}
+    .credits a{color:var(--primary-text);overflow-wrap:anywhere}
     .signature{margin-top:22px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted)}
     .signature strong{display:block;color:var(--text);font-size:1.05rem;margin-top:3px}
-    .notice{border:1px solid rgba(255,193,7,.45);background:rgba(255,193,7,.07);color:#ffe9a8;border-radius:12px;padding:12px 14px;line-height:1.5;font-size:.92rem}
-    .diary-entry{border:1px solid var(--border);border-radius:12px;padding:13px;background:rgba(0,0,0,.35);display:grid;gap:8px}
-    .diary-entry time{color:var(--primary);font-size:.8rem;font-weight:800}
+    .notice{border:1px solid var(--warn);background:var(--panel2);color:var(--text);border-radius:12px;padding:12px 14px;line-height:1.5;font-size:.92rem}
+    .diary-entry{border:1px solid var(--border);border-radius:12px;padding:13px;background:var(--panel2);display:grid;gap:8px}
+    .diary-entry time{color:var(--primary-text);font-size:.8rem;font-weight:800}
     .diary-entry p{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
     .entry-actions{display:flex;gap:8px;flex-wrap:wrap}
-    .status{display:none;border:1px solid rgba(0,255,65,.4);background:rgba(0,255,65,.07);color:#caffd6;border-radius:12px;padding:12px 14px;line-height:1.45;font-size:.92rem}
+    .status{display:none;border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--text);border-radius:12px;padding:12px 14px;line-height:1.45;font-size:.92rem}
     .status.show{display:block}
-    .status.error{border-color:rgba(255,92,92,.55);background:rgba(255,92,92,.08);color:#ffd7d7}
-    .footer{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#6f6f6f;font-size:.78rem;padding:2px}
+    .status.error{border-color:var(--danger);background:var(--panel2);color:var(--text)}
+    .footer{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:.78rem;padding:2px}
     .link-btn{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px 2px}
     /* Editor do bloco de notas: aba sobreposta em tela cheia para escrita longa */
     #diaryEditor{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));gap:12px}
@@ -87,10 +110,37 @@
     .editor-head output{color:var(--muted);font-size:.82rem}
     #diaryEditorText{flex:1;min-height:0;resize:none;font-family:inherit;font-size:16px;line-height:1.65;padding:16px}
     .editor-actions{display:grid;grid-template-columns:1fr auto;gap:9px}
-    #toast{position:fixed;left:50%;bottom:24px;z-index:30;transform:translate(-50%,160%);max-width:calc(100vw - 28px);background:var(--primary);color:#001b07;border-radius:999px;padding:13px 18px;font-weight:850;box-shadow:0 12px 35px rgba(0,0,0,.45);transition:transform .35s ease;text-align:center}
+    #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,160%);max-width:calc(100vw - 28px);background:var(--primary);color:var(--on-primary);border-radius:999px;padding:13px 18px;font-weight:850;box-shadow:0 12px 35px var(--shadow);transition:transform .35s ease;text-align:center}
     #toast.show{transform:translate(-50%,0)}
+    .version-pill{display:inline-block;border:1px solid var(--primary-border);color:var(--primary-text);background:var(--primary-soft);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:850;margin-top:8px}
+    .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .seg button{min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:850;padding:10px 4px}
+    .seg button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+    .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+    .swatch{display:flex;align-items:center;gap:8px;min-height:46px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:750;padding:8px 10px;text-align:left}
+    .swatch i{width:20px;height:20px;flex:0 0 auto;border-radius:50%;border:1px solid var(--border)}
+    .swatch[aria-pressed="true"]{border-color:var(--primary-text);box-shadow:0 0 0 2px var(--primary-dim)}
+    .color-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+    .color-row input[type="color"]{width:64px;height:48px;padding:4px;cursor:pointer}
+    .preview{border:1px dashed var(--primary-border);border-radius:12px;padding:14px;display:grid;gap:10px;background:var(--bg)}
+    .preview .preview-cipher{color:var(--primary-text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;overflow-wrap:anywhere}
+    .preview .preview-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    /* Modal proprio KMZ (sem dialogos nativos do Android): pt-BR, cor do tema,
+       foco preso, Esc/toque fora/back = cancelar. */
+    .modal-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));background:rgba(0,0,0,.55)}
+    .modal-backdrop[hidden]{display:none}
+    .modal{width:min(420px,100%);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 24px 60px var(--shadow);display:grid;gap:10px}
+    .modal-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary-text);font-weight:900;font-size:1.15rem}
+    .modal.danger .modal-icon{border-color:var(--danger);color:var(--danger);background:var(--panel2)}
+    .modal h2{font-size:1.12rem}
+    .modal p{color:var(--muted);line-height:1.55}
+    .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+    .modal-actions.single{grid-template-columns:1fr}
+    .btn-danger{background:var(--danger);border-color:var(--danger);color:#ffffff}
+    :root[data-theme="escuro"] .btn-danger{color:#1a0505}
     @media (max-width:560px){
-      body{padding:12px 10px 22px}
+      body{padding:calc(12px + env(safe-area-inset-top)) 10px calc(22px + env(safe-area-inset-bottom))}
+      .tab{font-size:.78rem}
       .brand h1{font-size:1.08rem}
       .badge{display:none}
       .panel{padding:13px}
@@ -118,6 +168,7 @@
     <nav class="tabs" role="tablist" aria-label="Áreas do KMZ Secure">
       <button class="tab" id="tab-messages" type="button" role="tab" aria-selected="true" aria-controls="panel-messages">Mensagens</button>
       <button class="tab" id="tab-diary" type="button" role="tab" aria-selected="false" aria-controls="panel-diary" tabindex="-1">Bloco de notas</button>
+      <button class="tab" id="tab-appearance" type="button" role="tab" aria-selected="false" aria-controls="panel-appearance" tabindex="-1">Aparência</button>
       <button class="tab" id="tab-credits" type="button" role="tab" aria-selected="false" aria-controls="panel-credits" tabindex="-1">Créditos</button>
     </nav>
 
@@ -199,12 +250,51 @@
       </section>
     </section>
 
+    <section class="tab-panel" id="panel-appearance" role="tabpanel" aria-labelledby="tab-appearance" hidden>
+      <section class="panel">
+        <div class="label"><span>Aparência</span><output id="themeState">sistema</output></div>
+        <p class="hint" style="margin:0 0 12px">Modo e cor são sua escolha — somos a KMZ, mas não somos donos da opinião pública. O app só ajusta o contraste para continuar legível, e a preferência fica salva neste aparelho, separada das suas notas.</p>
+        <div class="seg" role="group" aria-label="Modo de cor">
+          <button type="button" data-mode="claro" aria-pressed="false">☀ Claro</button>
+          <button type="button" data-mode="escuro" aria-pressed="false">☾ Escuro</button>
+          <button type="button" data-mode="sistema" aria-pressed="true">◐ Sistema</button>
+        </div>
+        <p class="hint" style="margin:14px 0 8px"><strong>Cores prontas:</strong></p>
+        <div class="swatches" id="swatches">
+          <button type="button" class="swatch" data-cor="#00ff41" aria-pressed="false"><i style="background:#00ff41"></i>Verde KMZ</button>
+          <button type="button" class="swatch" data-cor="#15803d" aria-pressed="false"><i style="background:#15803d"></i>Verde</button>
+          <button type="button" class="swatch" data-cor="#2563eb" aria-pressed="false"><i style="background:#2563eb"></i>Azul</button>
+          <button type="button" class="swatch" data-cor="#7c3aed" aria-pressed="false"><i style="background:#7c3aed"></i>Roxo</button>
+          <button type="button" class="swatch" data-cor="#ea580c" aria-pressed="false"><i style="background:#ea580c"></i>Laranja</button>
+          <button type="button" class="swatch" data-cor="#dc2626" aria-pressed="false"><i style="background:#dc2626"></i>Vermelho</button>
+          <button type="button" class="swatch" data-cor="#db2777" aria-pressed="false"><i style="background:#db2777"></i>Rosa</button>
+          <button type="button" class="swatch" data-cor="#0891b2" aria-pressed="false"><i style="background:#0891b2"></i>Ciano</button>
+          <button type="button" class="swatch" data-cor="#d97706" aria-pressed="false"><i style="background:#d97706"></i>Âmbar</button>
+        </div>
+        <div class="color-row" style="margin-top:14px">
+          <label class="hint" style="margin:0" for="corInput"><strong>Ou escolha qualquer cor</strong><br>A prévia muda na hora, em todo o app.</label>
+          <input id="corInput" type="color" value="#00ff41" aria-label="Escolher qualquer cor do tema">
+        </div>
+        <p class="hint" style="margin:14px 0 8px"><strong>Prévia ao vivo:</strong></p>
+        <div class="preview" aria-label="Prévia do tema escolhido">
+          <div class="preview-row"><strong>KMZ <span style="color:var(--primary-text)">SECURE</span></strong><span class="badge">AES-256-GCM</span></div>
+          <p class="hint" style="margin:0">Texto comum e texto de apoio no modo escolhido.</p>
+          <p class="preview-cipher">KMZ2:∆ΩθμπΣΦΨωζξλβγα</p>
+          <div class="preview-row"><button class="btn btn-primary" type="button" tabindex="-1">⬢ Bloquear</button><button class="btn btn-outline" type="button" tabindex="-1">⬡ Liberar</button></div>
+        </div>
+        <div class="controls" style="grid-template-columns:1fr">
+          <button class="btn" id="themeReset" type="button">Voltar ao verde KMZ</button>
+        </div>
+      </section>
+    </section>
+
     <section class="panel credits tab-panel" id="panel-credits" role="tabpanel" aria-labelledby="tab-credits" hidden>
       <h2>Créditos</h2>
+      <p><span class="version-pill">Versão 2.2.0</span></p>
       <p><strong>KMZ Secure</strong> é um bloco de notas com criptografia da KMZ: notas locais protegidas por senha e mensagens bloqueadas com uma chave combinada, funcionando localmente e offline.</p>
 
       <h3>Criador</h3>
-      <p>Kauã Mazur dos Reis</p>
+      <p>Criado por <strong>Kauã Mazur dos Reis</strong>, da <strong>KMZ</strong>.</p>
 
       <h3>Contato e suporte</h3>
       <p><a href="mailto:kmzsuportt1@gmail.com">kmzsuportt1@gmail.com</a></p>
@@ -217,7 +307,7 @@
       </ul>
 
       <h3>Licença</h3>
-      <p>© 2026 KMZ · Kauã Mazur dos Reis. Sem uma licença pública separada neste repositório, o código e a identidade do app permanecem reservados ao autor. Componentes de terceiros mantêm suas próprias licenças.</p>
+      <p><strong>© 2026 Kauã Mazur dos Reis / KMZ.</strong> Todos os direitos reservados. Sem uma licença pública separada neste repositório, o código e a identidade do app permanecem reservados ao autor. Componentes de terceiros mantêm suas próprias licenças.</p>
 
       <h3>Bloco de notas</h3>
       <p>Notas salvas somente no aparelho, cifradas com a sua senha, com backup cifrado para exportar e importar. Sem conta, sem servidor e sem recuperação se a senha for esquecida.</p>
@@ -242,6 +332,18 @@
       <button class="btn" id="discardDiaryEditor" type="button">Descartar</button>
     </div>
   </section>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" id="modalBox" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
+      <div class="modal-icon" id="modalIcon" aria-hidden="true">?</div>
+      <h2 id="modalTitle"></h2>
+      <p id="modalMessage"></p>
+      <div class="modal-actions" id="modalActions">
+        <button type="button" class="btn" id="modalCancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="modalConfirm">Entendi</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="cordova.js"></script>
@@ -426,6 +528,91 @@
       });
     }
 
+    // ---- Tema KMZ (padrao aprovado): claro/escuro/sistema + cor livre/prontas.
+    // Toda a interface nasce da cor escolhida (fundos, superficies, texto,
+    // bordas), com contraste automatico >= 4.5 para leitura. So UI: nenhuma
+    // funcao daqui toca em criptografia, notas ou backup.
+    const THEME_MODES = ['claro', 'escuro', 'sistema'];
+    const THEME_DEFAULT = { mode: 'sistema', color: '#00ff41' };
+    function hexToRgb(hex) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+      if (!m) return null;
+      const n = parseInt(m[1], 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    const rgbToHex = (c) => '#' + [c.r, c.g, c.b].map((v) =>
+      Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    function luminance(c) {
+      const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+    }
+    function contrastRatio(hexA, hexB) {
+      const a = hexToRgb(hexA), b = hexToRgb(hexB);
+      if (!a || !b) return 0;
+      const hi = Math.max(luminance(a), luminance(b)), lo = Math.min(luminance(a), luminance(b));
+      return (hi + 0.05) / (lo + 0.05);
+    }
+    function mixColor(hexA, hexB, amount) {
+      const a = hexToRgb(hexA) || { r: 0, g: 0, b: 0 };
+      const b = hexToRgb(hexB) || { r: 0, g: 0, b: 0 };
+      return rgbToHex({ r: a.r + (b.r - a.r) * amount,
+        g: a.g + (b.g - a.g) * amount, b: a.b + (b.b - a.b) * amount });
+    }
+    // Ajusta a cor ate ler bem (>= 4.5) sobre TODAS as superficies dadas.
+    function ensureContrast(hex, surfaces, dark) {
+      let cur = hexToRgb(hex) || { r: 0, g: 0, b: 0 };
+      let out = rgbToHex(cur), guard = 0;
+      const worst = () => Math.min(...surfaces.map((bg) => contrastRatio(out, bg)));
+      while (worst() < 4.5 && guard++ < 80) {
+        if (dark) { cur = { r: cur.r + (255 - cur.r) * 0.12, g: cur.g + (255 - cur.g) * 0.12, b: cur.b + (255 - cur.b) * 0.12 }; }
+        else { cur = { r: cur.r * 0.9, g: cur.g * 0.9, b: cur.b * 0.9 }; }
+        out = rgbToHex(cur);
+      }
+      return out;
+    }
+    function resolveThemeMode(mode, systemDark) {
+      if (mode === 'claro') return 'claro';
+      if (mode === 'escuro') return 'escuro';
+      return systemDark ? 'escuro' : 'claro';
+    }
+    function themeFor(hex, resolvedMode) {
+      const rgb = hexToRgb(hex) || hexToRgb(THEME_DEFAULT.color);
+      const accent = rgbToHex(rgb);
+      const dark = resolvedMode !== 'claro';
+      const palette = dark ? {
+        bg: mixColor(accent, '#030303', 0.94), panel: mixColor(accent, '#121212', 0.92),
+        panel2: mixColor(accent, '#101010', 0.90), input: mixColor(accent, '#0a0a0a', 0.93),
+        text: mixColor(accent, '#f2f2f2', 0.92), muted: mixColor(accent, '#aeb6c0', 0.82),
+        border: mixColor(accent, '#313842', 0.72), danger: '#ff7b7b', warn: '#ffc107',
+        shadow: 'rgba(0,0,0,.35)'
+      } : {
+        bg: mixColor(accent, '#f2f4f7', 0.94), panel: mixColor(accent, '#ffffff', 0.98),
+        panel2: mixColor(accent, '#f6f7f9', 0.94), input: mixColor(accent, '#ffffff', 0.98),
+        text: mixColor(accent, '#161a20', 0.88), muted: mixColor(accent, '#525d69', 0.80),
+        border: mixColor(accent, '#d2d9e1', 0.78), danger: '#b91c1c', warn: '#92400e',
+        shadow: 'rgba(20,30,45,.14)'
+      };
+      const surfaces = [palette.bg, palette.panel, palette.panel2, palette.input];
+      const onAccent = contrastRatio(accent, '#ffffff') >= contrastRatio(accent, '#000000') ? '#ffffff' : '#000000';
+      return {
+        accent, onAccent,
+        accentText: ensureContrast(accent, surfaces, dark),
+        ...palette,
+        text: ensureContrast(palette.text, surfaces, dark),
+        muted: ensureContrast(palette.muted, surfaces, dark),
+        danger: ensureContrast(palette.danger, surfaces, dark),
+        warn: ensureContrast(palette.warn, surfaces, dark)
+      };
+    }
+    function normalizeThemePref(raw) {
+      const pref = raw && typeof raw === 'object' ? raw : {};
+      const rgb = hexToRgb(pref.color);
+      return {
+        mode: THEME_MODES.includes(pref.mode) ? pref.mode : THEME_DEFAULT.mode,
+        color: rgb ? rgbToHex(rgb) : THEME_DEFAULT.color
+      };
+    }
+
     if (typeof document !== 'undefined') {
       const $ = (id) => document.getElementById(id);
       const keyInput = $('keyInput');
@@ -451,6 +638,137 @@
         status.textContent = '';
         status.className = 'status';
       }
+
+      // Modal proprio do app (nada de dialogos nativos do Android): pt-BR,
+      // cor do tema, foco preso, Esc/toque fora/botao voltar = cancelar.
+      let modalChain = Promise.resolve();
+      let cancelOpenModal = null;
+      function showModal(options) {
+        const run = () => new Promise((resolve) => {
+          const backdrop = $('modalBackdrop'), box = $('modalBox');
+          const btnOk = $('modalConfirm'), btnCancel = $('modalCancel');
+          const previousFocus = document.activeElement;
+          $('modalTitle').textContent = options.title;
+          $('modalMessage').textContent = options.message;
+          $('modalIcon').textContent = options.icon || '?';
+          box.classList.toggle('danger', !!options.danger);
+          btnOk.textContent = options.confirmText || 'Entendi';
+          btnOk.className = 'btn ' + (options.danger ? 'btn-danger' : 'btn-primary');
+          btnCancel.textContent = options.cancelText || 'Cancelar';
+          btnCancel.hidden = !options.cancelText;
+          $('modalActions').classList.toggle('single', !options.cancelText);
+          backdrop.hidden = false;
+          let done = false;
+          const finish = (value) => {
+            if (done) return; done = true;
+            backdrop.hidden = true;
+            cancelOpenModal = null;
+            btnOk.removeEventListener('click', onOk);
+            btnCancel.removeEventListener('click', onCancel);
+            backdrop.removeEventListener('click', onBackdrop);
+            document.removeEventListener('keydown', onKey, true);
+            if (previousFocus && previousFocus.focus) previousFocus.focus();
+            resolve(value);
+          };
+          const onOk = () => finish(true);
+          const onCancel = () => finish(false);
+          const onBackdrop = (event) => { if (event.target === backdrop) finish(false); };
+          const onKey = (event) => {
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(false); }
+            else if (event.key === 'Tab') {
+              const focusables = options.cancelText ? [btnCancel, btnOk] : [btnOk];
+              const i = focusables.indexOf(document.activeElement);
+              event.preventDefault();
+              const next = event.shiftKey
+                ? focusables[(i <= 0 ? focusables.length : i) - 1]
+                : focusables[(i + 1) % focusables.length];
+              if (next.focus) next.focus();
+            }
+          };
+          cancelOpenModal = () => finish(false);
+          btnOk.addEventListener('click', onOk);
+          btnCancel.addEventListener('click', onCancel);
+          backdrop.addEventListener('click', onBackdrop);
+          document.addEventListener('keydown', onKey, true);
+          const first = options.danger && options.cancelText ? btnCancel : btnOk;
+          if (first.focus) first.focus();
+        });
+        modalChain = modalChain.then(run, run);
+        return modalChain;
+      }
+      const confirmDialog = (title, message, confirmText, danger) =>
+        showModal({ title, message, confirmText, cancelText: 'Cancelar', danger: !!danger, icon: danger ? '!' : '?' });
+      const noticeDialog = (title, message, icon) =>
+        showModal({ title, message, confirmText: 'Entendi', icon: icon || '✓' });
+
+      // Aparencia: preferencia salva separada das notas (chave propria).
+      const THEME_STORAGE_KEY = 'kmz-secure-tema-v1';
+      let themePref = (() => {
+        try { return normalizeThemePref(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || 'null')); }
+        catch (_) { return { ...THEME_DEFAULT }; }
+      })();
+      const systemDark = () => !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      function applyAppearance(save) {
+        const resolved = resolveThemeMode(themePref.mode, systemDark());
+        const th = themeFor(themePref.color, resolved);
+        const root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.style.colorScheme = resolved === 'escuro' ? 'dark' : 'light';
+        root.style.background = th.bg;
+        const set = (name, value) => root.style.setProperty(name, value);
+        const rgb = hexToRgb(th.accent);
+        const rgba = (a) => 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + a + ')';
+        set('--bg', th.bg); set('--panel', th.panel); set('--panel2', th.panel2);
+        set('--input', th.input); set('--text', th.text); set('--muted', th.muted);
+        set('--border', th.border); set('--danger', th.danger); set('--warn', th.warn);
+        set('--shadow', th.shadow); set('--primary', th.accent);
+        set('--primary-text', th.accentText); set('--on-primary', th.onAccent);
+        set('--primary-dim', rgba(0.16)); set('--primary-soft', rgba(0.07));
+        set('--primary-border', rgba(0.5)); set('--primary-glow', rgba(0.13));
+        set('--primary-grid', rgba(0.025));
+        // Barras do sistema e theme-color seguem o fundo do tema escolhido;
+        // o plugin KMZ ajusta tambem o contraste dos icones das barras.
+        const meta = document.querySelector && document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', th.bg);
+        try { if (window.statusbar && window.statusbar.setBackgroundColor) window.statusbar.setBackgroundColor(th.bg); } catch (_) {}
+        try { if (window.KMZSystemBars && window.KMZSystemBars.setColors) window.KMZSystemBars.setColors(th.bg, th.bg); } catch (_) {}
+        const corInput = $('corInput');
+        if (corInput && corInput.value !== th.accent) corInput.value = th.accent;
+        document.querySelectorAll('[data-mode]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.mode === themePref.mode)));
+        document.querySelectorAll('#swatches .swatch').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.cor === th.accent)));
+        const state = $('themeState');
+        if (state) state.textContent = themePref.mode === 'sistema'
+          ? 'sistema · ' + resolved : resolved;
+        if (save) {
+          try { localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(themePref)); } catch (_) {}
+        }
+      }
+      document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+        themePref.mode = b.dataset.mode; applyAppearance(true);
+      }));
+      document.querySelectorAll('#swatches .swatch').forEach((b) => b.addEventListener('click', () => {
+        themePref.color = b.dataset.cor; applyAppearance(true);
+      }));
+      // Cor livre com previa ao vivo: aplica (e salva) a cada ajuste.
+      $('corInput').addEventListener('input', (event) => {
+        themePref.color = event.target.value; applyAppearance(true);
+      });
+      $('themeReset').addEventListener('click', () => {
+        themePref.color = THEME_DEFAULT.color; applyAppearance(true);
+        showToast('Voltou ao verde KMZ.');
+      });
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSystemChange = () => { if (themePref.mode === 'sistema') applyAppearance(false); };
+        if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+        else if (mq.addListener) mq.addListener(onSystemChange);
+      }
+      // Cordova pronto ou app retomado: reaplica tema nas barras do sistema.
+      document.addEventListener('deviceready', () => applyAppearance(false), false);
+      document.addEventListener('resume', () => applyAppearance(false), false);
+      applyAppearance(false);
 
       function updateCounts() {
         $('plainCount').textContent = plainText.value.length + ' caracteres';
@@ -563,7 +881,7 @@
         });
       });
 
-      const tabs = [$('tab-messages'), $('tab-diary'), $('tab-credits')];
+      const tabs = [$('tab-messages'), $('tab-diary'), $('tab-appearance'), $('tab-credits')];
       function selectTab(tab, focus) {
         tabs.forEach((item) => {
           const selected = item === tab;
@@ -623,7 +941,7 @@
           actions.appendChild(open);
           const del = document.createElement('button'); del.className = 'btn btn-small'; del.type = 'button'; del.textContent = 'Apagar';
           del.addEventListener('click', async () => {
-            if (!confirm('Apagar esta nota de vez? Não há como recuperar.')) return;
+            if (!await confirmDialog('Apagar esta nota?', 'Apagar esta nota de vez? Não há como recuperar.', 'Apagar', true)) return;
             try {
               const next = diaryEntries.filter((item) => item.id !== entry.id);
               await persistDiary(next); diaryEntries = next;
@@ -674,6 +992,7 @@
       window.addEventListener('pagehide', () => { if (diaryEntries) lockDiaryNow(''); });
       document.addEventListener('backbutton', (event) => {
         event.preventDefault();
+        if (cancelOpenModal) { cancelOpenModal(); return; }
         if (!$('diaryEditor').hidden) { $('discardDiaryEditor').click(); return; }
         if (diaryEntries) { lockDiaryNow('Bloco de notas bloqueado e limpo da tela.'); return; }
         if (navigator.app && navigator.app.exitApp) navigator.app.exitApp();
@@ -728,11 +1047,12 @@
           await persistDiary(next); diaryEntries = next;
           lockDiaryAfterEditor('Nota salva cifrada e bloco de notas bloqueado. Para abrir de novo, desbloqueie com a senha.');
           showToast('Salvo cifrado e bloqueado.');
-        } catch (error) { showDiaryStatus(error.message || 'Não consegui salvar.', true); if ($('diaryEditor').hidden) return; alert(error.message || 'Não consegui salvar.'); }
+        } catch (error) { showDiaryStatus(error.message || 'Não consegui salvar.', true); if ($('diaryEditor').hidden) return; await noticeDialog('Não consegui salvar', error.message || 'Não consegui salvar.', '!'); }
         finally { button.disabled = false; }
       });
-      $('discardDiaryEditor').addEventListener('click', () => {
-        if ($('diaryEditorText').value.trim() && !confirm('Descartar o texto escrito sem salvar?')) return;
+      $('discardDiaryEditor').addEventListener('click', async () => {
+        if ($('diaryEditorText').value.trim() &&
+            !await confirmDialog('Descartar sem salvar?', 'Descartar o texto escrito sem salvar?', 'Descartar', true)) return;
         lockDiaryAfterEditor('Editor fechado sem salvar e bloco de notas bloqueado. Para abrir de novo, desbloqueie com a senha.');
       });
       $('exportDiary').addEventListener('click', () => {
@@ -758,7 +1078,7 @@
           const entries = await decryptDiary(blob, password);
           const existing = localStorage.getItem(DIARY_STORAGE_KEY);
           if (existing && existing !== blob &&
-              !confirm('Importar substitui o bloco de notas atual deste aparelho. Continuar?')) {
+              !await confirmDialog('Importar backup?', 'Importar substitui o bloco de notas atual deste aparelho. Continuar?', 'Importar')) {
             showDiaryStatus('Importação cancelada; nada foi alterado.', false); return;
           }
           try { localStorage.setItem(DIARY_STORAGE_KEY, blob); }
@@ -791,7 +1111,7 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-      module.exports = { encryptText, decryptText, legacyDecode, generatePassphrase, encryptDiary, decryptDiary, KMZ_PREFIX };
+      module.exports = { encryptText, decryptText, legacyDecode, generatePassphrase, encryptDiary, decryptDiary, KMZ_PREFIX, themeFor, contrastRatio, resolveThemeMode, normalizeThemePref, THEME_DEFAULT };
     }
   </script>
 </body>

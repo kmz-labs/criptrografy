@@ -47,7 +47,11 @@ O build Android roda no GitHub Actions a cada push para `main`/`master` ou manua
 
 ## Bloco de notas local
 
-A aba **Bloco de notas** guarda notas somente neste aparelho, cifradas com uma senha própria (AES-256-GCM + PBKDF2), com editor em tela cheia: ao salvar e fechar, o bloco bloqueia e só reabre com a senha. Dá para bloquear, apagar notas e exportar/importar um backup ainda cifrado (importar pede confirmação antes de substituir o atual). Sem conta, sem servidor e sem recuperação se a senha for esquecida.
+A aba **Bloco de notas** guarda notas somente neste aparelho, cifradas com uma senha própria (AES-256-GCM + PBKDF2), com editor em tela cheia: ao salvar e fechar, o bloco bloqueia e só reabre com a senha. Dá para bloquear, apagar notas e exportar/importar um backup ainda cifrado (importar pede confirmação no modal do app antes de substituir o atual). Sem conta, sem servidor e sem recuperação se a senha for esquecida.
+
+## Aparência
+
+Padrão KMZ: temas **claro, escuro e sistema**, cores prontas e **cor livre** com prévia ao vivo em todo o app. O contraste do texto é ajustado automaticamente para continuar legível em qualquer cor/modo, as barras do Android e o `theme-color` seguem o tema escolhido e a preferência fica salva no aparelho, separada das notas. Confirmações e avisos usam o modal próprio do app em pt-BR (sem diálogos nativos do Android).
 
 ## Compartilhar
 
