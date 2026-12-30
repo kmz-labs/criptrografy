@@ -1,0 +1,19 @@
+{
+  "name": "kmz-system-bars",
+  "version": "1.0.0",
+  "description": "Barras do sistema Android (edge-to-edge) para o KMZ Secure",
+  "cordova": {
+    "id": "com.kmz.systembars",
+    "platforms": [
+      "android"
+    ]
+  },
+  "keywords": [
+    "cordova",
+    "android",
+    "system-bars",
+    "edge-to-edge"
+  ],
+  "author": "Kauã Mazur — KMZ",
+  "license": "MIT"
+}
