@@ -34,8 +34,8 @@ jobs:
       - name: Versão crescente
         id: versao
         run: |
-          CODE=$((20000 + GITHUB_RUN_NUMBER))
-          NAME="2.1.0+$GITHUB_RUN_NUMBER"
+          CODE=$((24000 + GITHUB_RUN_NUMBER))
+          NAME="2.2.0+$GITHUB_RUN_NUMBER"
           echo "versionCode=$CODE" >> "$GITHUB_OUTPUT"
           echo "versionName=$NAME" >> "$GITHUB_OUTPUT"
       - name: Build Cordova Android
@@ -55,10 +55,11 @@ jobs:
           cordova create app com.kmz.secure "KMZ Secure"
           cd app
           cordova platform add android@15.1.0
-          cordova plugin add cordova-plugin-x-socialsharing
+          cordova plugin add cordova-plugin-x-socialsharing && test -f ../plugins/kmz-system-bars/plugin.xml && cordova plugin add ../plugins/kmz-system-bars
           sed -i "s/version=\"1.0.0\"/version=\"$VERSION_NAME\" android-versionCode=\"$VERSION_CODE\"/" config.xml
-          sed -i '/<\/widget>/i \    <preference name="BackgroundColor" value="0xff030303" />' config.xml
-          sed -i '/<\/widget>/i \    <preference name="AndroidWindowSplashScreenBackground" value="#030303" />' config.xml
+          sed -i '/<\/widget>/i \    <preference name="BackgroundColor" value="0x00000000" />' config.xml
+          sed -i '/<\/widget>/i \    <preference name="AndroidEdgeToEdge" value="true" />' config.xml
+          sed -i '/<\/widget>/i \    <preference name="AndroidWindowSplashScreenBackground" value="#00000000" />' config.xml
           sed -i '/<\/widget>/i \    <preference name="AndroidWindowSplashScreenAnimationDuration" value="0" />' config.xml
           sed -i '/<\/widget>/i \    <preference name="SplashScreenDelay" value="0" />' config.xml
           sed -i '/<\/widget>/i \    <preference name="FadeSplashScreen" value="false" />' config.xml
@@ -106,7 +107,7 @@ jobs:
           themes.write_text(x)
           for colors in android.glob('res/values*/cdv_colors.xml'):
               x=colors.read_text()
-              x=re.sub(r'(<color name="cdv_background_color">).*?(</color>)',r'\g<1>#030303\g<2>',x)
+              x=re.sub(r'(<color name="cdv_background_color">).*?(</color>)',r'\g<1>#00000000\g<2>',x)
               x=re.sub(r'\s*<color name="cdv_splashscreen_background">.*?</color>','',x)
               colors.write_text(x)
           for p in [android/'res/drawable/ic_cdv_splashscreen.xml',android/'res/drawable-nodpi/ic_cdv_splashscreen.png',android/'res/drawable/ic_cdv_splashscreen_branding.xml',android/'res/drawable-nodpi/ic_cdv_splashscreen_branding.png']:
@@ -146,7 +147,7 @@ jobs:
           themes.write_text(x)
           for colors in android.glob('res/values*/cdv_colors.xml'):
               x=colors.read_text()
-              x=re.sub(r'(<color name="cdv_background_color">).*?(</color>)',r'\g<1>#030303\g<2>',x)
+              x=re.sub(r'(<color name="cdv_background_color">).*?(</color>)',r'\g<1>#00000000\g<2>',x)
               x=re.sub(r'\s*<color name="cdv_splashscreen_background">.*?</color>','',x)
               colors.write_text(x)
           for p in [android/'res/drawable/ic_cdv_splashscreen.xml',android/'res/drawable-nodpi/ic_cdv_splashscreen.png',android/'res/drawable/ic_cdv_splashscreen_branding.xml',android/'res/drawable-nodpi/ic_cdv_splashscreen_branding.png']:
@@ -200,7 +201,7 @@ jobs:
         run: |
           cd dist
           sha256sum KMZ-Secure-android.apk > SHA256SUMS.txt
-          TAG="v2.1.0-testes.$(date -u +%Y%m%d%H%M)"
+          TAG="v2.2.0-testes.$(date -u +%Y%m%d%H%M)"
           printf 'KMZ Secure %s (testes)\n\nAPK Android assinado com a chave KMZ. Sem conta, sem servidor; senha perdida não tem recuperação.\n\nSHA256:\n' "$VERSION_NAME" > notes.md
           cat SHA256SUMS.txt >> notes.md
           gh release create "$TAG" KMZ-Secure-android.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --title "KMZ Secure $VERSION_NAME (testes)" --notes-file notes.md --latest
