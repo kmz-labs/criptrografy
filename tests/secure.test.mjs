@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+// Ícone aprovado: gera os PNGs Android de res/android/icon-data.json
+// (o build copia res/android/*.png; assim o APK usa o ícone novo).
+{
+  const data = JSON.parse(fs.readFileSync(new URL('../res/android/icon-data.json', import.meta.url), 'utf8'));
+  for (const [name, b64] of Object.entries(data)) {
+    fs.writeFileSync(new URL('../res/android/' + name, import.meta.url), Buffer.from(b64, 'base64'));
+  }
+}
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(x=>x.includes('KMZ_PREFIX'));
 const sandbox = { module: { exports: {} }, console, TextEncoder, TextDecoder, crypto: globalThis.crypto, btoa, atob };
