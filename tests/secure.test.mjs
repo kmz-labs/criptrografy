@@ -3,11 +3,29 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 // Ícone aprovado: gera os PNGs Android de res/android/icon-data.json
 // (o build copia res/android/*.png; assim o APK usa o ícone novo).
+// Inclui legacy (src), foreground/background do adaptativo (API 26+, o que
+// o launcher moderno mostra — sem isso ele cai no legacy mascarado/antigo)
+// e o redondo (roundIcon). O workflow declara os três no config.xml.
 {
   const data = JSON.parse(fs.readFileSync(new URL('../res/android/icon-data.json', import.meta.url), 'utf8'));
   for (const [name, b64] of Object.entries(data)) {
     fs.writeFileSync(new URL('../res/android/' + name, import.meta.url), Buffer.from(b64, 'base64'));
   }
+  const dens = [['ldpi',36,81],['mdpi',48,108],['hdpi',72,162],['xhdpi',96,216],['xxhdpi',144,324],['xxxhdpi',192,432]];
+  for (const [d, legacy, adapt] of dens) {
+    for (const [name, size] of [[`icon-${legacy}-${d}.png`, legacy],
+                                [`icon-foreground-${adapt}-${d}.png`, adapt],
+                                [`icon-background-${adapt}-${d}.png`, adapt],
+                                [`icon-round-${legacy}-${d}.png`, legacy]]) {
+      assert.ok(data[name], 'icon-data.json sem ' + name);
+      const png = Buffer.from(data[name], 'base64');
+      assert.equal(png.readUInt32BE(16), size, name + ' largura');
+      assert.equal(png.readUInt32BE(20), size, name + ' altura');
+    }
+  }
+  const roundXml = fs.readFileSync(new URL('../res/android/icon_round.xml', import.meta.url), 'utf8');
+  for (const s of ['<adaptive-icon', '@mipmap/ic_launcher_foreground', '@mipmap/ic_launcher_background'])
+    assert.ok(roundXml.includes(s), 'icon_round.xml sem ' + s);
 }
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(x=>x.includes('KMZ_PREFIX'));
