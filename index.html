@@ -182,6 +182,8 @@
         <input id="keyInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Senha combinada com a outra pessoa">
         <button class="btn btn-small" id="toggleKey" type="button" aria-label="Mostrar ou ocultar a chave">◉</button>
         <button class="btn btn-small generate" id="generateKey" type="button">Gerar chave</button>
+        <button class="btn btn-small" type="button" data-copy="keyInput" aria-label="Copiar chave">Copiar chave</button>
+        <button class="btn btn-small" type="button" data-share="keyInput" aria-label="Compartilhar chave">Compartilhar chave</button>
       </div>
       <p class="hint">Quem recebe precisa da <strong>mesma chave</strong>. Combine por um canal separado e não envie a chave junto com a mensagem bloqueada.</p>
     </section>
@@ -290,7 +292,7 @@
 
     <section class="panel credits tab-panel" id="panel-credits" role="tabpanel" aria-labelledby="tab-credits" hidden>
       <h2>Créditos</h2>
-      <p><span class="version-pill">Versão 2.2.3</span></p>
+      <p><span class="version-pill">Versão 2.2.4</span></p>
       <p><strong>KMZ Secure</strong> é um bloco de notas com criptografia da KMZ: notas locais protegidas por senha e mensagens bloqueadas com uma chave combinada, funcionando localmente e offline.</p>
 
       <h3>Criador</h3>
