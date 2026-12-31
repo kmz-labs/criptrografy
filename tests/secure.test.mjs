@@ -23,11 +23,19 @@ import vm from 'node:vm';
       assert.equal(png.readUInt32BE(20), size, name + ' altura');
     }
   }
+  // Foreground adaptativo gerado do WebP aprovado recortado no livro verde
+  // (sem padding duplo): o PNG 432 precisa ser bem maior que um icone vazio
+  // e diferente do legacy; o workflow precisa decodificar icon-data.json.
+  assert.ok(Buffer.from(data['icon-foreground-432-xxxhdpi.png'], 'base64').length > 20000,
+    'foreground 432 pequeno demais (padding duplo?)');
+  assert.notEqual(data['icon-foreground-432-xxxhdpi.png'], data['icon-512.png']);
   const roundXml = fs.readFileSync(new URL('../res/android/icon_round.xml', import.meta.url), 'utf8');
   for (const s of ['<adaptive-icon', '@mipmap/ic_launcher_foreground', '@mipmap/ic_launcher_background'])
     assert.ok(roundXml.includes(s), 'icon_round.xml sem ' + s);
 }
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+assert.match(html, /Versão 2\.2\.2/);
+assert.doesNotMatch(html, /Versão 2\.2\.1/);
 const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(x=>x.includes('KMZ_PREFIX'));
 const sandbox = { module: { exports: {} }, console, TextEncoder, TextDecoder, crypto: globalThis.crypto, btoa, atob };
 vm.runInNewContext(script, sandbox);
@@ -112,9 +120,9 @@ assert.match(html, /prefers-color-scheme: dark/);
 assert.match(html, /meta name="theme-color"/);
 assert.match(html, /KMZSystemBars\.setColors/);
 assert.match(html, /safe-area-inset-top/);
-assert.match(html, /Versão 2\.2\.1/);
+assert.match(html, /Versão 2\.2\.2/);
 assert.doesNotMatch(html, /2\.2\.0/);
-assert.match(fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /Versão: \*\*2\.2\.1\*\*/);
+assert.match(fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /Versão: \*\*2\.2\.2\*\*/);
 assert.match(html, /© 2026 Kauã Mazur dos Reis \/ KMZ/);
 assert.equal(api.resolveThemeMode('claro', true), 'claro');
 assert.equal(api.resolveThemeMode('escuro', false), 'escuro');
@@ -154,15 +162,20 @@ assert.match(workflow, /APK sem splash Cordova OK/);
 // Workflow (plugin das barras, edge-to-edge) entra pela rota do navegador:
 // o GitHub App nao tem permissao de workflows (403 no push). Quando ele
 // landar, estes asserts voltam a ser incondicionais. A versao NAO fica fixa
-// no workflow: ele le "Versao X.Y.Z" dos Creditos do index.html (2.2.1) e o
-// versionCode tem piso 24010 (APK do icone novo) + run number.
+// no workflow: ele le "Versao X.Y.Z" dos Creditos do index.html (2.2.2) e o
+// versionCode tem piso 24020 (acima do 24014 do APK 2.2.1+14) + run number.
+if (workflow.includes('icon-data.json')) {
+  assert.match(workflow, /icon-foreground-432-xxxhdpi/);
+  assert.match(workflow, /roundIcon/);
+  assert.match(workflow, /icon_round\.xml/);
+}
 if (workflow.includes('kmz-system-bars')) {
   assert.match(workflow, /cordova plugin add \.\.\/plugins\/kmz-system-bars/);
   assert.match(workflow, /AndroidEdgeToEdge/);
   assert.doesNotMatch(workflow, /BackgroundColor/);
-  assert.doesNotMatch(workflow, /2\.2\.0/);
-  if (workflow.includes('24010')) {
-    assert.match(workflow, /24010 \+ GITHUB_RUN_NUMBER/);
+  assert.doesNotMatch(workflow, /2\.2\.[01]/);
+  if (workflow.includes('24020')) {
+    assert.match(workflow, /24020 \+ GITHUB_RUN_NUMBER/);
     assert.match(workflow, /index\.html/);
     assert.doesNotMatch(workflow, /NAME="2\./);
     assert.doesNotMatch(workflow, /TAG="v2\./);
