@@ -34,7 +34,7 @@ jobs:
       - name: Versão crescente
         id: versao
         run: |
-          CODE=$((24010+GITHUB_RUN_NUMBER))
+          CODE=$((24010 + GITHUB_RUN_NUMBER))
           VERSAO=$(grep -o 'Versão [0-9.]*' index.html | head -1 | awk '{print $2}')           NAME="${VERSAO}+$GITHUB_RUN_NUMBER"
           echo "versionCode=$CODE" >> "$GITHUB_OUTPUT"
           echo "versionName=$NAME" >> "$GITHUB_OUTPUT"
