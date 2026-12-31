@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone adaptativo principal (API 26+): recurso ic_launcher_kmz, NÃO
+     ic_launcher. O nome novo força o launcher a reler o ícone em vez de
+     manter o cache do recurso antigo. Camadas foreground/background
+     também renomeadas (ic_launcher_kmz_foreground/background). O fallback
+     pré-API 26 é o PNG ic_launcher_kmz de cada densidade. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_kmz_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_kmz_foreground" />
+</adaptive-icon>

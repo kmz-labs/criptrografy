@@ -6,6 +6,9 @@ import vm from 'node:vm';
 // Inclui legacy (src), foreground/background do adaptativo (API 26+, o que
 // o launcher moderno mostra — sem isso ele cai no legacy mascarado/antigo)
 // e o redondo (roundIcon). O workflow declara os três no config.xml.
+// 2.2.3: recurso renomeado ic_launcher -> ic_launcher_kmz (+_round,
+// _foreground, _background; adaptativo também no ic_launcher_kmz, não só
+// no round) para o launcher reler o ícone sem cache do nome antigo.
 {
   const data = JSON.parse(fs.readFileSync(new URL('../res/android/icon-data.json', import.meta.url), 'utf8'));
   for (const [name, b64] of Object.entries(data)) {
@@ -29,13 +32,18 @@ import vm from 'node:vm';
   assert.ok(Buffer.from(data['icon-foreground-432-xxxhdpi.png'], 'base64').length > 20000,
     'foreground 432 pequeno demais (padding duplo?)');
   assert.notEqual(data['icon-foreground-432-xxxhdpi.png'], data['icon-512.png']);
-  const roundXml = fs.readFileSync(new URL('../res/android/icon_round.xml', import.meta.url), 'utf8');
-  for (const s of ['<adaptive-icon', '@mipmap/ic_launcher_foreground', '@mipmap/ic_launcher_background'])
-    assert.ok(roundXml.includes(s), 'icon_round.xml sem ' + s);
+  for (const f of ['ic_launcher_kmz.xml', 'ic_launcher_kmz_round.xml']) {
+    const xml = fs.readFileSync(new URL('../res/android/' + f, import.meta.url), 'utf8');
+    for (const s of ['<adaptive-icon', '@mipmap/ic_launcher_kmz_foreground', '@mipmap/ic_launcher_kmz_background'])
+      assert.ok(xml.includes(s), f + ' sem ' + s);
+    assert.doesNotMatch(xml, /@mipmap\/ic_launcher(?!_kmz)/, f + ' ainda referencia ic_launcher antigo');
+  }
+  assert.ok(!fs.existsSync(new URL('../res/android/icon_round.xml', import.meta.url)),
+    'icon_round.xml antigo ainda existe (renomeado p/ ic_launcher_kmz_round.xml)');
 }
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.match(html, /Versão 2\.2\.2/);
-assert.doesNotMatch(html, /Versão 2\.2\.1/);
+assert.match(html, /Versão 2\.2\.3/);
+assert.doesNotMatch(html, /Versão 2\.2\.[012]/);
 const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(x=>x.includes('KMZ_PREFIX'));
 const sandbox = { module: { exports: {} }, console, TextEncoder, TextDecoder, crypto: globalThis.crypto, btoa, atob };
 vm.runInNewContext(script, sandbox);
@@ -120,9 +128,9 @@ assert.match(html, /prefers-color-scheme: dark/);
 assert.match(html, /meta name="theme-color"/);
 assert.match(html, /KMZSystemBars\.setColors/);
 assert.match(html, /safe-area-inset-top/);
-assert.match(html, /Versão 2\.2\.2/);
+assert.match(html, /Versão 2\.2\.3/);
 assert.doesNotMatch(html, /2\.2\.0/);
-assert.match(fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /Versão: \*\*2\.2\.2\*\*/);
+assert.match(fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /Versão: \*\*2\.2\.3\*\*/);
 assert.match(html, /© 2026 Kauã Mazur dos Reis \/ KMZ/);
 assert.equal(api.resolveThemeMode('claro', true), 'claro');
 assert.equal(api.resolveThemeMode('escuro', false), 'escuro');
@@ -162,20 +170,28 @@ assert.match(workflow, /APK sem splash Cordova OK/);
 // Workflow (plugin das barras, edge-to-edge) entra pela rota do navegador:
 // o GitHub App nao tem permissao de workflows (403 no push). Quando ele
 // landar, estes asserts voltam a ser incondicionais. A versao NAO fica fixa
-// no workflow: ele le "Versao X.Y.Z" dos Creditos do index.html (2.2.2) e o
-// versionCode tem piso 24020 (acima do 24014 do APK 2.2.1+14) + run number.
+// no workflow: ele le "Versao X.Y.Z" dos Creditos do index.html (2.2.3) e o
+// versionCode tem piso 24040 (acima de qualquer 2.2.2) + run number, com
+// trava (assert/test) de codigo crescente e do manifesto renomeado.
 if (workflow.includes('icon-data.json')) {
   assert.match(workflow, /icon-foreground-432-xxxhdpi/);
   assert.match(workflow, /roundIcon/);
-  assert.match(workflow, /icon_round\.xml/);
+  assert.match(workflow, /ic_launcher_kmz\.xml/);
+  assert.match(workflow, /ic_launcher_kmz_round\.xml/);
+  assert.match(workflow, /ic_launcher_kmz_foreground/);
+  assert.match(workflow, /ic_launcher_kmz_background/);
+  assert.match(workflow, /android:icon="@mipmap\/ic_launcher_kmz"/);
+  assert.match(workflow, /android:roundIcon="@mipmap\/ic_launcher_kmz_round"/);
+  assert.doesNotMatch(workflow, /@mipmap\/ic_launcher(?!_kmz)/);
+  assert.doesNotMatch(workflow, /icon_round\.xml/);
 }
 if (workflow.includes('kmz-system-bars')) {
   assert.match(workflow, /cordova plugin add \.\.\/plugins\/kmz-system-bars/);
   assert.match(workflow, /AndroidEdgeToEdge/);
   assert.doesNotMatch(workflow, /BackgroundColor/);
-  assert.doesNotMatch(workflow, /2\.2\.[01]/);
-  if (workflow.includes('24020')) {
-    assert.match(workflow, /24020 \+ GITHUB_RUN_NUMBER/);
+  assert.doesNotMatch(workflow, /2\.2\.[012]/);
+  if (workflow.includes('24040')) {
+    assert.match(workflow, /24040 \+ GITHUB_RUN_NUMBER/);
     assert.match(workflow, /index\.html/);
     assert.doesNotMatch(workflow, /NAME="2\./);
     assert.doesNotMatch(workflow, /TAG="v2\./);

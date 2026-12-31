@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone adaptativo redondo (android:roundIcon): recurso
+     ic_launcher_kmz_round, mesmas camadas renomeadas do ic_launcher_kmz.
+     O fallback pré-API 26 é o PNG circular ic_launcher_kmz_round de
+     cada densidade. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_kmz_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_kmz_foreground" />
+</adaptive-icon>
