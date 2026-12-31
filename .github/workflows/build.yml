@@ -34,8 +34,8 @@ jobs:
       - name: Versão crescente
         id: versao
         run: |
-          CODE=$((24000 + GITHUB_RUN_NUMBER))
-          NAME="2.2.0+$GITHUB_RUN_NUMBER"
+          CODE=$((24010+GITHUB_RUN_NUMBER))
+          VERSAO=$(grep -o 'Versão [0-9.]*' index.html | head -1 | awk '{print $2}')           NAME="${VERSAO}+$GITHUB_RUN_NUMBER"
           echo "versionCode=$CODE" >> "$GITHUB_OUTPUT"
           echo "versionName=$NAME" >> "$GITHUB_OUTPUT"
       - name: Build Cordova Android
@@ -200,7 +200,7 @@ jobs:
         run: |
           cd dist
           sha256sum KMZ-Secure-android.apk > SHA256SUMS.txt
-          TAG="v2.2.0-testes.$(date -u +%Y%m%d%H%M)"
+          TAG="v${VERSION_NAME}-testes.$(date -u +%Y%m%d%H%M)"
           printf 'KMZ Secure %s (testes)\n\nAPK Android assinado com a chave KMZ. Sem conta, sem servidor; senha perdida não tem recuperação.\n\nSHA256:\n' "$VERSION_NAME" > notes.md
           cat SHA256SUMS.txt >> notes.md
           gh release create "$TAG" KMZ-Secure-android.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --title "KMZ Secure $VERSION_NAME (testes)" --notes-file notes.md --latest
