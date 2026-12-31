@@ -112,7 +112,9 @@ assert.match(html, /prefers-color-scheme: dark/);
 assert.match(html, /meta name="theme-color"/);
 assert.match(html, /KMZSystemBars\.setColors/);
 assert.match(html, /safe-area-inset-top/);
-assert.match(html, /Versão 2\.2\.0/);
+assert.match(html, /Versão 2\.2\.1/);
+assert.doesNotMatch(html, /2\.2\.0/);
+assert.match(fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /Versão: \*\*2\.2\.1\*\*/);
 assert.match(html, /© 2026 Kauã Mazur dos Reis \/ KMZ/);
 assert.equal(api.resolveThemeMode('claro', true), 'claro');
 assert.equal(api.resolveThemeMode('escuro', false), 'escuro');
@@ -149,14 +151,22 @@ assert.match(workflow, /Theme\.Cordova\.App\.DayNight/);
 assert.match(workflow, /showInitialSplashScreen\(\) \{ return false; \}/);
 assert.match(workflow, /windowDisablePreview/);
 assert.match(workflow, /APK sem splash Cordova OK/);
-// Workflow (plugin das barras, edge-to-edge, versao 2.2.0) entra pela rota
-// do navegador: o GitHub App nao tem permissao de workflows (403 no push).
-// Quando ele landar, estes asserts voltam a ser incondicionais.
+// Workflow (plugin das barras, edge-to-edge) entra pela rota do navegador:
+// o GitHub App nao tem permissao de workflows (403 no push). Quando ele
+// landar, estes asserts voltam a ser incondicionais. A versao NAO fica fixa
+// no workflow: ele le "Versao X.Y.Z" dos Creditos do index.html (2.2.1) e o
+// versionCode tem piso 24010 (APK do icone novo) + run number.
 if (workflow.includes('kmz-system-bars')) {
   assert.match(workflow, /cordova plugin add \.\.\/plugins\/kmz-system-bars/);
   assert.match(workflow, /AndroidEdgeToEdge/);
   assert.doesNotMatch(workflow, /BackgroundColor/);
-  assert.match(workflow, /2\.2\.0\+\$GITHUB_RUN_NUMBER/);
+  assert.doesNotMatch(workflow, /2\.2\.0/);
+  if (workflow.includes('24010')) {
+    assert.match(workflow, /24010 \+ GITHUB_RUN_NUMBER/);
+    assert.match(workflow, /index\.html/);
+    assert.doesNotMatch(workflow, /NAME="2\./);
+    assert.doesNotMatch(workflow, /TAG="v2\./);
+  }
 }
 const pluginXml = fs.readFileSync(new URL('../plugins/kmz-system-bars/plugin.xml', import.meta.url), 'utf8');
 assert.match(pluginXml, /com\.kmz\.secure\.KMZSystemBars/);

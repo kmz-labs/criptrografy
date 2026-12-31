@@ -40,6 +40,7 @@ O build Android roda no GitHub Actions a cada push para `main`/`master` ou manua
 ## Créditos
 
 - **KMZ Secure** — app da KMZ.
+- Versão: **2.2.1** (fonte única nos Créditos do `index.html`; os workflows leem de lá).
 - Criador e assinatura: **Kauã Mazur dos Reis**.
 - Contato e suporte: **kmzsuportt1@gmail.com**.
 - Tecnologia: WebCrypto nativa do aparelho/navegador (AES-256-GCM e PBKDF2-HMAC-SHA-256), HTML/CSS/JavaScript locais e Apache Cordova no empacotamento Android.
